@@ -55,7 +55,10 @@ dependencies:
   mockito: ^5.0.4
   path: ^1.8.3
   text_table: ^4.0.3
-  super_sliver_list: ^0.4.1
+  super_sliver_list:
+    git:
+      url: https://github.com/superlistapp/super_sliver_list.git
+      ref: 400a99ac8e397dd0337e5ee204e6d35a1d5600e1
 
 #dependency_overrides:
 #  # Override to local mono-repo path so devs can test this repo
