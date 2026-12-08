@@ -979,7 +979,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     if (scrollable == null) return;
 
     _listController.animateToItem(
-      index: 0,
+      index: () => 0,
       scrollController: scrollable.widget.controller!,
       alignment: 0.0,
       duration: (_) => duration,
@@ -993,7 +993,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     if (scrollable == null) return;
 
     _listController.animateToItem(
-      index: _componentKeysToNodeIds.length - 1,
+      index: () => _componentKeysToNodeIds.length - 1,
       scrollController: scrollable.widget.controller!,
       alignment: 1.0,
       duration: (_) => duration,
