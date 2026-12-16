@@ -23,12 +23,27 @@ void main() {
           composing: true);
     }
 
-    web.window.dispatchEvent(web.Event('compositionend'));
+    web.window.dispatchEvent(web.CompositionEvent('compositionend', web.CompositionEventInit(data: 'é')));
     expect(enter(1), isFalse);
-    web.window.dispatchEvent(web.Event('compositionstart'));
+    web.window.dispatchEvent(web.CompositionEvent('compositionstart'));
     expect(enter(2), isTrue);
-    web.window.dispatchEvent(web.Event('compositionend'));
+    web.window.dispatchEvent(web.CompositionEvent('compositionend', web.CompositionEventInit(data: '´')));
     expect(enter(2), isTrue);
+  });
+
+  test('Chrome can send the committed Korean syllable on the same Enter', () {
+    final guard = ComposingEnter()..setFocused(true);
+    addTearDown(() => guard.setFocused(false));
+    const enter = KeyDownEvent(
+      logicalKey: LogicalKeyboardKey.enter,
+      physicalKey: PhysicalKeyboardKey.enter,
+      timeStamp: Duration(milliseconds: 5),
+    );
+
+    web.window.dispatchEvent(web.CompositionEvent('compositionstart'));
+    expect(guard.consumes(enter, composing: true), isTrue);
+    web.window.dispatchEvent(web.CompositionEvent('compositionend', web.CompositionEventInit(data: '녕')));
+    expect(guard.consumes(enter, composing: false), isFalse);
   });
 
   test('Safari accent confirmation neither inserts text nor reaches the IME element while focused', () {

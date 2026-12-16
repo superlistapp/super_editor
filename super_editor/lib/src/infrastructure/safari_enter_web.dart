@@ -2,15 +2,15 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-void Function() listenForCompositionEnter(void Function(bool) onCommitChanged) {
+void Function() listenForCompositionEnter(void Function(String?) onCommitChanged) {
   // Flutter's window capture listener runs before ours for keydown.
   // Record compositionend immediately so a fast subsequent Enter sees
   // the commit even if Flutter still exposes the old composing range.
-  final end = ((web.Event event) {
-    onCommitChanged(true);
+  final end = ((web.CompositionEvent event) {
+    onCommitChanged(event.data);
   }).toJS;
   final start = ((web.Event event) {
-    onCommitChanged(false);
+    onCommitChanged(null);
   }).toJS;
 
   // Safari sends the committed accent followed by CR as the key, after
@@ -18,7 +18,7 @@ void Function() listenForCompositionEnter(void Function(bool) onCommitChanged) {
   final listener = ((web.KeyboardEvent event) {
     final enter = event.code == 'Enter' || event.code == 'NumpadEnter';
     if (!enter || event.isComposing) {
-      onCommitChanged(false);
+      onCommitChanged(null);
     }
     if (enter && event.key.length > 1 && event.key.endsWith('\r')) {
       event.preventDefault();

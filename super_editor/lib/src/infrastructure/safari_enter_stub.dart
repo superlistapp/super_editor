@@ -1,1 +1,1 @@
-void Function() listenForCompositionEnter(void Function(bool) onEnter) => () {};
+void Function() listenForCompositionEnter(void Function(String?) onCommitChanged) => () {};
