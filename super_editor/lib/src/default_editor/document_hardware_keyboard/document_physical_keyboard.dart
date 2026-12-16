@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:super_editor/src/core/edit_context.dart';
 import 'package:super_editor/src/infrastructure/_logging.dart';
+import 'package:super_editor/src/infrastructure/composing_enter.dart';
 import 'package:super_editor/src/infrastructure/keyboard.dart';
 
 /// Applies appropriate edits to a document and selection when the user presses
@@ -52,16 +53,26 @@ class SuperEditorHardwareKeyHandler extends StatefulWidget {
 }
 
 class _SuperEditorHardwareKeyHandlerState extends State<SuperEditorHardwareKeyHandler> {
+  final _composingEnter = ComposingEnter();
+
   late FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
     _focusNode = (widget.focusNode ?? FocusNode());
+    _focusNode.addListener(_onFocusChange);
+    _onFocusChange();
+  }
+
+  void _onFocusChange() {
+    _composingEnter.setFocused(_focusNode.hasPrimaryFocus);
   }
 
   @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _composingEnter.setFocused(false);
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
@@ -77,6 +88,11 @@ class _SuperEditorHardwareKeyHandlerState extends State<SuperEditorHardwareKeyHa
       // Don't run any of the editor key handlers and let the event bubble up.
       return KeyEventResult.ignored;
     }
+    final range = widget.editContext.composer.composingRegion.value;
+    if (_composingEnter.consumes(keyEvent, composing: range != null && !range.isCollapsed)) {
+      return KeyEventResult.handled;
+    }
+
     editorKeyLog.info("Handling key press: $keyEvent");
     ExecutionInstruction instruction = ExecutionInstruction.continueExecution;
     int index = 0;
