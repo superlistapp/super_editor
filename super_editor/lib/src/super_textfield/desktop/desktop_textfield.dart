@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:super_editor/src/core/document_layout.dart';
 import 'package:super_editor/src/default_editor/text_tools.dart';
 import 'package:super_editor/src/infrastructure/_logging.dart';
+import 'package:super_editor/src/infrastructure/composing_enter.dart';
 import 'package:super_editor/src/infrastructure/actions.dart';
 import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
 import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
@@ -1352,10 +1353,13 @@ class SuperTextFieldKeyboardInteractor extends StatefulWidget {
 }
 
 class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboardInteractor> {
+  final _composingEnter = ComposingEnter();
+
   @override
   void initState() {
     super.initState();
     widget.focusNode.addListener(_onFocusChange);
+    _composingEnter.setFocused(widget.focusNode.hasPrimaryFocus);
   }
 
   @override
@@ -1364,16 +1368,19 @@ class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboar
     if (widget.focusNode != oldWidget.focusNode) {
       oldWidget.focusNode.removeListener(_onFocusChange);
       widget.focusNode.addListener(_onFocusChange);
+      _composingEnter.setFocused(widget.focusNode.hasPrimaryFocus);
     }
   }
 
   @override
   void dispose() {
+    _composingEnter.setFocused(false);
     widget.focusNode.removeListener(_onFocusChange);
     super.dispose();
   }
 
   void _onFocusChange() {
+    _composingEnter.setFocused(widget.focusNode.hasPrimaryFocus);
     if (widget.focusNode.hasFocus) {
       return;
     }
@@ -1387,6 +1394,11 @@ class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboar
     if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
       _log.finer('_onKeyPressed - not a "down" event. Ignoring.');
       return KeyEventResult.ignored;
+    }
+
+    final range = widget.textFieldContext.controller.composingRegion;
+    if (_composingEnter.consumes(keyEvent, composing: range.isValid && !range.isCollapsed)) {
+      return KeyEventResult.handled;
     }
 
     TextFieldKeyboardHandlerResult result = TextFieldKeyboardHandlerResult.notHandled;
