@@ -27,14 +27,13 @@ void main() {
       ))));
       focus.requestFocus();
       await tester.pump();
-      void enter(int ms, {bool synthesized = false}) {
+      void enter(int ms) {
         focus.onKeyEvent!(
             focus,
             KeyDownEvent(
               physicalKey: PhysicalKeyboardKey.enter,
               logicalKey: LogicalKeyboardKey.enter,
               timeStamp: Duration(milliseconds: ms),
-              synthesized: synthesized,
             ));
       }
 
@@ -49,10 +48,9 @@ void main() {
             timeStamp: Duration(milliseconds: 2),
           ));
       enter(1);
-      enter(3, synthesized: true);
-      expect(submissions, web ? 0 : 4);
-      enter(4);
-      expect(submissions, web ? 1 : 5);
+      expect(submissions, web ? 0 : 3);
+      enter(3);
+      expect(submissions, web ? 1 : 4);
       await tester.pumpWidget(const SizedBox());
       focus.dispose();
       controller.dispose();

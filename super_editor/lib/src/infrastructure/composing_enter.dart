@@ -30,12 +30,11 @@ class ComposingEnter {
     }
 
     // Firefox can replay the down after composition ends, even after the up.
-    // Flutter may also synthesize a missing down when the IME took the real one.
     if (event is KeyDownEvent) {
       if (event.timeStamp == _confirmation) {
         return true;
       }
-      _confirmation = (composing && !_afterCommit) || event.synthesized ? event.timeStamp : null;
+      _confirmation = composing && !_afterCommit ? event.timeStamp : null;
       return _confirmation != null;
     }
     return composing || _confirmation != null;
