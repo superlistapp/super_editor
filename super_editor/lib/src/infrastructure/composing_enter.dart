@@ -13,12 +13,24 @@ class ComposingEnter {
   void setFocused(bool focused) {
     if (!CurrentPlatform.isWeb) return;
     if (focused) {
-      _stopListening ??= listenForCompositionEnter((afterCommit) => _afterCommit = afterCommit);
+      _stopListening ??= listenForCompositionEnter(_onCompositionChanged);
     } else {
       _stopListening?.call();
       _stopListening = null;
       _afterCommit = false;
       _confirmation = null;
+    }
+  }
+
+  void _onCompositionChanged(String? committed) {
+    _afterCommit = committed != null;
+    // Chrome on macOS replays Return after committing the final Hangul
+    // syllable. Let that replay submit the completed word in one press.
+    if (committed != null && committed.isNotEmpty) {
+      final last = committed.codeUnitAt(committed.length - 1);
+      if (last >= 0xAC00 && last <= 0xD7A3) {
+        _confirmation = null;
+      }
     }
   }
 
