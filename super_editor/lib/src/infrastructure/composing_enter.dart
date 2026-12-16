@@ -7,15 +7,17 @@ import 'package:super_editor/src/infrastructure/safari_enter_stub.dart'
 /// Keeps the Enter that confirms an IME composition out of web keyboard actions.
 class ComposingEnter {
   Duration? _confirmation;
+  bool _afterCommit = false;
   void Function()? _stopListening;
 
   void setFocused(bool focused) {
     if (!CurrentPlatform.isWeb) return;
     if (focused) {
-      _stopListening ??= listenForSafariEnter();
+      _stopListening ??= listenForCompositionEnter((afterCommit) => _afterCommit = afterCommit);
     } else {
       _stopListening?.call();
       _stopListening = null;
+      _afterCommit = false;
       _confirmation = null;
     }
   }
@@ -33,7 +35,8 @@ class ComposingEnter {
       if (event.timeStamp == _confirmation) {
         return true;
       }
-      _confirmation = composing || event.synthesized ? event.timeStamp : null;
+      _confirmation = (composing && !_afterCommit) || event.synthesized ? event.timeStamp : null;
+      return _confirmation != null;
     }
     return composing || _confirmation != null;
   }
