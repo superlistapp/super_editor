@@ -52,22 +52,26 @@ void main() {
 
   for (final (name, committed, sends) in [('Japanese', '日本', false), ('Korean', '녕', true)]) {
     test('Safari ${sends ? 'sends' : 'only accepts'} $name text on the Enter that follows compositionend', () {
-      final guard = ComposingEnter()..setFocused(true);
+      final guard = ComposingEnter();
       bool? consumed;
-      // Stands in for Flutter, which asks the guard while the browser dispatches the key.
-      final flutter = ((web.KeyboardEvent event) {
+      // Distinct presses can share a DOM millisecond in a synchronous test.
+      // Equal Flutter timestamps would simulate a replay instead.
+      var pressNumber = 0;
+      final flutter = ((web.KeyboardEvent _) {
         consumed = guard.consumes(
             KeyDownEvent(
               logicalKey: LogicalKeyboardKey.enter,
               physicalKey: PhysicalKeyboardKey.enter,
-              timeStamp: Duration(milliseconds: event.timeStamp.toInt()),
+              timeStamp: Duration(milliseconds: ++pressNumber),
             ),
             composing: true);
       }).toJS;
-      web.document.addEventListener('keydown', flutter);
+      // Flutter handles keydown in window capture before the focused field.
+      web.window.addEventListener('keydown', flutter, true.toJS);
+      guard.setFocused(true);
       addTearDown(() {
         guard.setFocused(false);
-        web.document.removeEventListener('keydown', flutter);
+        web.window.removeEventListener('keydown', flutter, true.toJS);
       });
       void press({required int keyCode}) => web.document.body!.dispatchEvent(web.KeyboardEvent(
             'keydown',
