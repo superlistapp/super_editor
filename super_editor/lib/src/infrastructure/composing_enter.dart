@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:super_editor/src/infrastructure/platforms/platform.dart';
 
-import 'package:super_editor/src/infrastructure/safari_enter_stub.dart'
-    if (dart.library.js_interop) 'package:super_editor/src/infrastructure/safari_enter_web.dart';
+import 'package:super_editor/src/infrastructure/composition_enter_stub.dart'
+    if (dart.library.js_interop) 'package:super_editor/src/infrastructure/composition_enter_web.dart';
 
 /// Keeps the Enter that confirms an IME composition out of web keyboard actions.
 class ComposingEnter {
