@@ -25,7 +25,7 @@ class ComposingEnter {
   void _onCompositionChanged(String? committed) {
     _committed = committed;
     // Chrome on macOS replays Return after committing the final Hangul
-    // syllable. Let that replay submit the completed word in one press.
+    // character. Let that replay submit the completed word in one press.
     if (_endsInHangul(committed)) {
       _confirmation = null;
     }
@@ -57,6 +57,8 @@ class ComposingEnter {
       return false;
     }
     final last = text.codeUnitAt(text.length - 1);
-    return last >= 0xAC00 && last <= 0xD7A3;
+    return (last >= 0xAC00 && last <= 0xD7A3) || // Syllables, such as 녕.
+        (last >= 0x3131 && last <= 0x318E) || // Single letters, such as ㅋ.
+        (last >= 0x1100 && last <= 0x11FF); // Letters that combine into syllables.
   }
 }
