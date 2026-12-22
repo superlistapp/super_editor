@@ -7,7 +7,7 @@ import 'package:super_editor/src/infrastructure/composition_enter_stub.dart'
 /// Keeps the Enter that confirms an IME composition out of web keyboard actions.
 class ComposingEnter {
   Duration? _confirmation;
-  bool _afterCommit = false;
+  String? _committed;
   void Function()? _stopListening;
 
   void setFocused(bool focused) {
@@ -17,20 +17,17 @@ class ComposingEnter {
     } else {
       _stopListening?.call();
       _stopListening = null;
-      _afterCommit = false;
+      _committed = null;
       _confirmation = null;
     }
   }
 
   void _onCompositionChanged(String? committed) {
-    _afterCommit = committed != null;
+    _committed = committed;
     // Chrome on macOS replays Return after committing the final Hangul
     // syllable. Let that replay submit the completed word in one press.
-    if (committed != null && committed.isNotEmpty) {
-      final last = committed.codeUnitAt(committed.length - 1);
-      if (last >= 0xAC00 && last <= 0xD7A3) {
-        _confirmation = null;
-      }
+    if (_endsInHangul(committed)) {
+      _confirmation = null;
     }
   }
 
@@ -46,9 +43,20 @@ class ComposingEnter {
       if (event.timeStamp == _confirmation) {
         return true;
       }
-      _confirmation = composing && !_afterCommit ? event.timeStamp : null;
-      return _confirmation != null;
+      // Safari ends the composition before it sends the Enter that confirmed it.
+      final confirms = _committed == null ? composing : isInputMethodKeyPress() && !_endsInHangul(_committed);
+      _confirmation = confirms ? event.timeStamp : null;
+      return confirms;
     }
     return composing || _confirmation != null;
+  }
+
+  /// Korean input methods commit on Enter and still pass the Enter on.
+  bool _endsInHangul(String? text) {
+    if (text == null || text.isEmpty) {
+      return false;
+    }
+    final last = text.codeUnitAt(text.length - 1);
+    return last >= 0xAC00 && last <= 0xD7A3;
   }
 }

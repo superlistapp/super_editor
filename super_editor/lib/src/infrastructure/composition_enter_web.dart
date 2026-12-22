@@ -36,3 +36,9 @@ void Function() listenForCompositionEnter(void Function(String?) onCommitChanged
     web.window.removeEventListener('keydown', listener, true.toJS);
   };
 }
+
+/// Whether the key press that the browser is dispatching was already handled by an input method.
+bool isInputMethodKeyPress() {
+  final event = web.window.event;
+  return event?.type == 'keydown' && (event as web.KeyboardEvent).keyCode == 229;
+}

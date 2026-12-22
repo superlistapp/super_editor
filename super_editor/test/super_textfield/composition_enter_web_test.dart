@@ -46,6 +46,40 @@ void main() {
     expect(guard.consumes(enter, composing: false), isFalse);
   });
 
+  for (final (name, committed, sends) in [('Japanese', '日本', false), ('Korean', '녕', true)]) {
+    test('Safari ${sends ? 'sends' : 'only accepts'} $name text on the Enter that follows compositionend', () {
+      final guard = ComposingEnter()..setFocused(true);
+      bool? consumed;
+      // Stands in for Flutter, which asks the guard while the browser dispatches the key.
+      final flutter = ((web.KeyboardEvent event) {
+        consumed = guard.consumes(
+            KeyDownEvent(
+              logicalKey: LogicalKeyboardKey.enter,
+              physicalKey: PhysicalKeyboardKey.enter,
+              timeStamp: Duration(milliseconds: event.timeStamp.toInt()),
+            ),
+            composing: true);
+      }).toJS;
+      web.document.addEventListener('keydown', flutter);
+      addTearDown(() {
+        guard.setFocused(false);
+        web.document.removeEventListener('keydown', flutter);
+      });
+      void press({required int keyCode}) => web.document.body!.dispatchEvent(web.KeyboardEvent(
+            'keydown',
+            web.KeyboardEventInit(code: 'Enter', key: 'Enter', keyCode: keyCode, cancelable: true, bubbles: true),
+          ));
+
+      web.window.dispatchEvent(web.CompositionEvent('compositionstart'));
+      web.window.dispatchEvent(web.CompositionEvent('compositionend', web.CompositionEventInit(data: committed)));
+      // The input method already handled this press, so its key code is 229.
+      press(keyCode: 229);
+      expect(consumed, !sends);
+      press(keyCode: 13);
+      expect(consumed, isFalse);
+    });
+  }
+
   test('Safari accent confirmation neither inserts text nor reaches the IME element while focused', () {
     final guard = ComposingEnter();
     final input = web.HTMLTextAreaElement();
