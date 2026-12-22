@@ -56,4 +56,37 @@ void main() {
       controller.dispose();
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
+
+  testWidgets('Cmd+Enter reaches custom text field actions during composition', (tester) async {
+    debugIsWebOverride = WebPlatformOverride.web;
+    addTearDown(() => debugIsWebOverride = null);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final controller = AttributedTextEditingController(text: AttributedText('녕'));
+    addTearDown(controller.dispose);
+    var enters = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: SuperTextField(
+      focusNode: focus,
+      textController: controller,
+      inputSource: TextInputSource.ime,
+      keyboardHandlers: [
+        ({required textFieldContext, required keyEvent}) {
+          if (keyEvent is KeyDownEvent && keyEvent.logicalKey == LogicalKeyboardKey.enter) enters++;
+          return TextFieldKeyboardHandlerResult.handled;
+        }
+      ],
+    ))));
+    focus.requestFocus();
+    await tester.pump();
+    controller.composingRegion = const TextRange(start: 0, end: 1);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(enters, 0);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
+    expect(enters, 1);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

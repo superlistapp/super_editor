@@ -9,6 +9,8 @@ import 'package:super_editor/src/infrastructure/composing_enter.dart';
 import 'package:web/web.dart' as web;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('a fast Enter after compositionend is a fresh press despite a stale Flutter range', () {
     final guard = ComposingEnter()..setFocused(true);
     addTearDown(() => guard.setFocused(false));

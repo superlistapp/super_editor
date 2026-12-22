@@ -38,6 +38,11 @@ class ComposingEnter {
       return false;
     }
 
+    // Cmd+Enter never confirms a composition, and Chrome doesn't replay it.
+    if (HardwareKeyboard.instance.isMetaPressed) {
+      return false;
+    }
+
     // Firefox can replay the down after composition ends, even after the up.
     if (event is KeyDownEvent) {
       if (event.timeStamp == _confirmation) {
