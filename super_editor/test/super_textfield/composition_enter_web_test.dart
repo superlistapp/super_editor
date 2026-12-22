@@ -99,13 +99,14 @@ void main() {
           actions++;
         }).toJS);
 
-    bool dispatch(String key) => input.dispatchEvent(web.KeyboardEvent(
+    bool dispatch(String key, {String code = 'Enter'}) => input.dispatchEvent(web.KeyboardEvent(
           'keydown',
-          web.KeyboardEventInit(code: 'Enter', key: key, cancelable: true, bubbles: true),
+          web.KeyboardEventInit(code: code, key: key, cancelable: true, bubbles: true),
         ));
 
     guard.setFocused(true);
     expect(dispatch('´\r'), isFalse);
+    expect(dispatch('´\u0003', code: 'NumpadEnter'), isFalse);
     expect(actions, 0);
     expect(dispatch('Enter'), isTrue);
     expect(actions, 1);

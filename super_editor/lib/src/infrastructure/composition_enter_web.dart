@@ -13,14 +13,14 @@ void Function() listenForCompositionEnter(void Function(String?) onCommitChanged
     onCommitChanged(null);
   }).toJS;
 
-  // Safari sends the committed accent followed by CR as the key, after
-  // compositionend. Flutter can miss this down and WebKit inserts a newline.
+  // Safari sends the committed accent followed by CR (or ETX for the keypad)
+  // as the key, after compositionend. Flutter can miss this down and WebKit inserts a newline.
   final listener = ((web.KeyboardEvent event) {
     final enter = event.code == 'Enter' || event.code == 'NumpadEnter';
     if (!enter || event.isComposing) {
       onCommitChanged(null);
     }
-    if (enter && event.key.length > 1 && event.key.endsWith('\r')) {
+    if (enter && event.key.length > 1 && (event.key.endsWith('\r') || event.key.endsWith('\u0003'))) {
       event.preventDefault();
       // Flutter also dispatches a newline action for keyCode 13 on the
       // editing element, even when the browser default was prevented.
