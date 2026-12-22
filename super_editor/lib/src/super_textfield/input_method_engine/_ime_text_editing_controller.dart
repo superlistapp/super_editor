@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:super_editor/src/core/document_layout.dart';
 import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
+import 'package:super_editor/src/infrastructure/platforms/platform.dart';
 import 'package:super_editor/src/super_textfield/super_textfield.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
@@ -268,6 +269,16 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     if (currentTextEditingValue == _osCurrentTextEditingValue) {
       // We applied the deltas and our editing value ended up the same as the IME thinks it is.
       // We don't need to update the value.
+      return;
+    }
+
+    final composing = _osCurrentTextEditingValue.composing;
+    if (CurrentPlatform.isWeb &&
+        composing.isValid &&
+        !composing.isCollapsed &&
+        currentTextEditingValue!.text == _osCurrentTextEditingValue.text &&
+        currentTextEditingValue!.composing == composing) {
+      // Rewriting Safari's composing selection cancels a pending dead key.
       return;
     }
 
