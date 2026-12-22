@@ -64,6 +64,9 @@ jobs:
       # Run all tests
       - run: flutter test
 
+      # Run the tests that need a real browser, which the step above skips
+      - run: flutter test --platform chrome test/super_textfield/composition_enter_web_test.dart
+
   test_goldens_super_editor:
     if: ${{ github.base_ref == 'main' }}
     runs-on: ubuntu-latest
